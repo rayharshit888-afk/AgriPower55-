@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AgriPower55 - Invest & Earn</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-database-compat.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; padding-bottom: 75px; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #e0e0e0; }
+        ::-webkit-scrollbar-thumb { background: #4CAF50; border-radius: 10px; }
+
+        .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a5a1a, #2E7D32, #4CAF50); padding: 20px; }
+        .login-card { background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); border-radius: 32px; padding: 35px 28px; width: 100%; max-width: 400px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.3); }
+        .login-card h2 { text-align: center; margin-bottom: 28px; color: #2E7D32; font-size: 28px; }
+        .login-card input { width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #e0e0e0; border-radius: 16px; font-size: 16px; transition: all 0.3s; }
+        .login-card input:focus { outline: none; border-color: #4CAF50; box-shadow: 0 0 0 3px rgba(76,175,80,0.2); }
+        .login-card button { width: 100%; padding: 15px; background: linear-gradient(135deg, #2E7D32, #4CAF50); color: white; border: none; border-radius: 16px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: transform 0.2s; }
+        .login-card button:active { transform: scale(0.98); }
+        .toggle-mode { text-align: center; margin-top: 20px; color: #4CAF50; cursor: pointer; font-weight: 500; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px 0 18px; box-shadow: 0 -5px 20px rgba(0,0,0,0.08); z-index: 100; border-radius: 25px 25px 0 0; }
+        .nav-item { text-align: center; cursor: pointer; padding: 5px; flex: 1; transition: all 0.2s; }
+        .nav-item.active { color: #4CAF50; transform: translateY(-3px); }
+        .nav-icon { font-size: 24px; }
+        .nav-item span { font-size: 11px; display: block; margin-top: 4px; }
+
+        .container { max-width: 500px; margin: 0 auto; background: #f0f2f5; min-height: 100vh; }
+        .page { display: none; padding: 16px; padding-bottom: 80px; }
+        .page.active-page { display: block; }
+
+        .card { background: white; border-radius: 24px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:active { transform: scale(0.99); }
+
+        .welcome-header { background: linear-gradient(135deg, #1a5a1a, #2E7D32, #4CAF50); color: white; padding: 25px 20px; border-radius: 28px; margin-bottom: 20px; box-shadow: 0 10px 25px rgba(46,125,50,0.3); }
+        .welcome-header .greeting { font-size: 14px; opacity: 0.9; }
+        .welcome-header .user-name { font-size: 22px; font-weight: bold; margin-top: 5px; }
+        .welcome-header .balance { font-size: 28px; font-weight: bold; margin-top: 12px; }
+        .welcome-header .balance small { font-size: 14px; font-weight: normal; opacity: 0.9; }
+
+        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+        .quick-btn { background: white; padding: 14px 6px; text-align: center; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.2s; }
+        .quick-btn:active { transform: scale(0.95); background: #f5f5f5; }
+        .quick-btn .icon { font-size: 24px; margin-bottom: 6px; }
+        .quick-btn span { font-size: 11px; font-weight: 500; }
+
+        .big-add-money { background: linear-gradient(135deg, #FF9800, #FF5722); color: white; padding: 18px; text-align: center; border-radius: 30px; margin-bottom: 24px; cursor: pointer; font-weight: bold; font-size: 18px; box-shadow: 0 8px 20px rgba(255,87,34,0.3); transition: all 0.2s; }
+        .big-add-money:active { transform: scale(0.98); }
+
+        .section-title { font-size: 18px; font-weight: bold; margin: 20px 0 12px; display: flex; align-items: center; gap: 8px; color: #333; }
+
+        /* Invite Card */
+        .invite-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 24px; padding: 20px; margin-bottom: 20px; }
+        .invite-code { background: rgba(255,255,255,0.2); padding: 12px; border-radius: 16px; text-align: center; margin: 15px 0; font-size: 24px; font-weight: bold; letter-spacing: 4px; }
+        .invite-buttons { display: flex; gap: 12px; margin-top: 15px; }
+        .invite-buttons button { flex: 1; padding: 12px; border: none; border-radius: 40px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-telegram { background: #0088cc; color: white; }
+        .btn-copy-invite { background: white; color: #667eea; }
+        .commission-badge { background: #FF9800; color: white; padding: 8px 16px; border-radius: 40px; display: inline-block; font-weight: bold; }
+
+        .live-activity-card { background: linear-gradient(135deg, #fff, #f8f9fa); border-radius: 20px; padding: 12px 16px; margin-bottom: 10px; border-left: 4px solid #4CAF50; animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .live-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .live-icon.withdraw { background: #e8f5e9; color: #4CAF50; }
+        .live-icon.purchase { background: #e3f2fd; color: #2196F3; }
+        .live-icon.referral { background: #fff3e0; color: #FF9800; }
+        .live-content { flex: 1; }
+        .live-title { font-size: 14px; font-weight: 600; }
+        .live-amount { font-size: 16px; font-weight: bold; color: #2E7D32; }
+        .live-time { font-size: 10px; color: #999; margin-top: 2px; }
+        .live-badge { background: #4CAF50; color: white; font-size: 9px; padding: 2px 8px; border-radius: 20px; animation: pulse 1s infinite; }
+        .live-badge-new { background: #f44336; color: white; font-size: 10px; padding: 2px 8px; border-radius: 20px; animation: blink 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .plan-card { background: white; border-radius: 24px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s; }
+        .plan-card:hover { transform: translateY(-3px); }
+        .plan-banner { width: 100%; height: 160px; object-fit: cover; background: linear-gradient(135deg, #2E7D32, #4CAF50); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+        .plan-info { padding: 18px; }
+        .plan-title { font-size: 20px; font-weight: bold; margin-bottom: 12px; color: #2E7D32; }
+        .plan-detail-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .buy-btn { background: linear-gradient(135deg, #2E7D32, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-size: 18px; font-weight: bold; width: 100%; margin-top: 15px; cursor: pointer; transition: transform 0.2s; }
+        .buy-btn:active { transform: scale(0.98); }
+
+        .my-plan-card { background: white; border-radius: 20px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #4CAF50; }
+        .my-plan-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .my-plan-title { font-size: 16px; font-weight: bold; color: #2E7D32; }
+        .my-plan-status { padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+        .status-active { background: #e8f5e9; color: #4CAF50; }
+        .status-completed { background: #e3f2fd; color: #2196F3; }
+        .my-plan-details { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; }
+        .my-plan-detail { text-align: center; flex: 1; }
+        .my-plan-detail .value { font-size: 18px; font-weight: bold; color: #333; }
+        .my-plan-detail .label { font-size: 10px; color: #888; margin-top: 4px; }
+        .daily-income-progress { margin-top: 12px; background: #f0f0f0; border-radius: 10px; height: 8px; overflow: hidden; }
+        .daily-income-progress-bar { background: linear-gradient(90deg, #4CAF50, #8BC34A); height: 100%; border-radius: 10px; transition: width 0.3s; }
+
+        .transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+        .transaction-left { display: flex; align-items: center; gap: 12px; }
+        .transaction-icon { width: 40px; height: 40px; background: #f0f2f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .transaction-desc { font-weight: 500; }
+        .transaction-date { font-size: 11px; color: #888; margin-top: 3px; }
+        .transaction-amount { font-weight: bold; font-size: 16px; }
+        .credit { color: #4CAF50; }
+        .debit { color: #f44336; }
+
+        .history-card { background: white; border-radius: 20px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .history-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .history-status { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .status-approved { background: #e8f5e9; color: #4CAF50; }
+        .status-pending { background: #fff3e0; color: #FF9800; }
+        .status-rejected { background: #ffebee; color: #f44336; }
+
+        .referral-code { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); padding: 14px; border-radius: 16px; text-align: center; margin: 15px 0; }
+        .referral-stats { display: flex; justify-content: space-around; text-align: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
+        .referral-stat { flex: 1; }
+        .referral-stat-value { font-size: 22px; font-weight: bold; color: #4CAF50; }
+        .referral-stat-label { font-size: 10px; color: #666; }
+
+        /* Profile Stats - 2 columns only */
+        .profile-stats { display: flex; justify-content: space-around; text-align: center; margin-top: 15px; gap: 20px; flex-wrap: wrap; }
+        .stat-item { flex: 1; min-width: 100px; }
+        .stat-value { font-size: 22px; font-weight: bold; color: #2E7D32; }
+        .stat-label { font-size: 11px; color: #666; margin-top: 5px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 1000; padding: 20px; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 32px; padding: 28px; max-width: 500px; width: 100%; animation: modalFadeIn 0.3s; }
+        @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .loading { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1a5a1a, #2E7D32); color: white; font-size: 20px; }
+
+        .btn-copy { background: #4CAF50; color: white; border: none; padding: 12px 20px; border-radius: 40px; font-weight: bold; width: 100%; cursor: pointer; }
+        .btn-logout { background: #f44336; color: white; border: none; padding: 12px 20px; border-radius: 40px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; }
+        .btn-submit { background: linear-gradient(135deg, #FF9800, #FF5722); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 15px; }
+        
+        .empty-plans { text-align: center; padding: 40px; color: #888; }
+        .empty-plans i { font-size: 50px; margin-bottom: 15px; color: #ccc; }
+        
+        .recharge-total-card { background: linear-gradient(135deg, #2196F3, #1976D2); color: white; border-radius: 20px; padding: 15px; margin-bottom: 20px; text-align: center; }
+        .recharge-total-card .total-amount { font-size: 28px; font-weight: bold; }
+        .recharge-total-card .total-label { font-size: 12px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen" class="loading">
+    <div>🌾 Loading AgriPower55...</div>
+</div>
+
+<div id="login-page" style="display: none;">
+    <div class="login-container">
+        <div class="login-card">
+            <h2 id="app-name-display">🌾 AgriPower55</h2>
+            <input type="text" id="login-name" placeholder="Full Name" style="display: none;">
+            <input type="email" id="login-email" placeholder="Email ID">
+            <input type="password" id="login-password" placeholder="Password">
+            <input type="text" id="referral-code-join" placeholder="Referral Code (Optional)" style="display: none;">
+            <button id="submit-btn" onclick="handleLogin()">Login</button>
+            <div class="toggle-mode" onclick="toggleAuthMode()" id="toggle-text">Don't have an account? Sign Up</div>
+        </div>
+    </div>
+</div>
+
+<div id="main-app" style="display: none;">
+    <div class="container" id="user-panel-container"></div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+</div>
+
+<!-- QR Payment Modal -->
+<div id="qr-modal" class="modal">
+    <div class="modal-content" style="text-align:center;">
+        <h3 style="color:#2E7D32; margin-bottom:15px;">💰 Scan & Pay</h3>
+        <div style="background:#f5f5f5; padding:20px; border-radius:20px; margin:15px 0;">
+            <img id="qr-image-modal" src="" style="max-width:250px; width:100%;">
+        </div>
+        <p style="margin:10px 0; color:#666;">Scan QR code with any UPI app</p>
+        <input type="text" id="transaction-id" placeholder="Transaction ID" style="width:100%; padding:14px; border:1px solid #ddd; border-radius:16px; margin:10px 0;">
+        <input type="number" id="recharge-amount" placeholder="Amount (₹)" style="width:100%; padding:14px; border:1px solid #ddd; border-radius:16px; margin:10px 0;">
+        <button onclick="submitRechargeRequest()" class="btn-submit" style="margin-top:10px;">Submit Request</button>
+        <button onclick="closeModal('qr-modal')" style="background:#999; color:white; border:none; padding:12px; border-radius:40px; width:100%; margin-top:10px;">Cancel</button>
+    </div>
+</div>
+
+<div id="withdraw-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="color:#2E7D32; margin-bottom:15px;">💸 Withdraw Money</h3>
+        <p id="withdraw-info" style="background:#f0f2f5; padding:10px; border-radius:12px; margin:10px 0;">Min Withdrawal: ₹180</p>
+        <input type="text" id="withdraw-account" placeholder="UPI ID" style="width:100%; padding:14px; border:1px solid #ddd; border-radius:16px; margin:10px 0;">
+        <input type="number" id="withdraw-amount" placeholder="Amount" style="width:100%; padding:14px; border:1px solid #ddd; border-radius:16px; margin:10px 0;">
+        <button onclick="submitWithdrawRequest()" class="btn-submit">Submit Request</button>
+        <button onclick="closeModal('withdraw-modal')" style="background:#999; color:white; border:none; padding:12px; border-radius:40px; width:100%; margin-top:10px;">Cancel</button>
+    </div>
+</div>
+
+<div id="insufficient-modal" class="modal">
+    <div class="modal-content" style="text-align:center;">
+        <i class="fas fa-exclamation-triangle" style="font-size:50px; color:#FF9800;"></i>
+        <h3 style="margin:15px 0;">⚠️ Insufficient Balance!</h3>
+        <p>Please add money to your wallet.</p>
+        <button onclick="closeModal('insufficient-modal'); showQRModal();" class="btn-submit" style="margin-top:15px;">Add Money</button>
+        <button onclick="closeModal('insufficient-modal')" style="background:#999; color:white; border:none; padding:12px; border-radius:40px; width:100%; margin-top:10px;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // ============ FIREBASE CONFIG ============
+    const firebaseConfig = {
+        apiKey: "AIzaSyBlSMSOzq-lu_3e6pVPsVn5POZ7PhWDJ7g",
+        authDomain: "viniflix-moviex.firebaseapp.com",
+        databaseURL: "https://viniflix-moviex-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "viniflix-moviex",
+        storageBucket: "viniflix-moviex.firebasestorage.app",
+        messagingSenderId: "699982713036",
+        appId: "1:699982713036:web:82bc5b89fbd87ea45fb269"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+    let currentUser = null;
+    let isLoginMode = true;
+    let investmentPlans = [];
+    let appSettings = { minWithdrawal: 180, signupBonus: 12, referralCommission: 10 };
+    let uiSettings = { appName: "AgriPower55", welcomeText: "Good Evening", primaryColor: "#2E7D32", secondaryColor: "#4CAF50", buttonColor: "#4CAF50", addMoneyText: "ADD MONEY" };
+    let userInvestments = [];
+    let referralStats = { totalReferrals: 0, totalCommission: 0, referralsList: [] };
+    let activityInterval = null;
+    let totalWithdrawalAmount = 0;
+    let totalRechargeAmount = 0;
+
+    // Fake activities
+    let fakeWithdrawals = [
+        { name: "Rajesh K.", amount: 12500, time: "Just now", type: "withdraw" },
+        { name: "Priya M.", amount: 8700, time: "2 min ago", type: "withdraw" },
+        { name: "Amit S.", amount: 15000, time: "5 min ago", type: "withdraw" }
+    ];
+    let fakePurchases = [
+        { name: "Ramesh K.", amount: 799, time: "Just now", type: "purchase" },
+        { name: "Divya S.", amount: 295, time: "3 min ago", type: "purchase" }
+    ];
+    let fakeReferrals = [
+        { name: "New User", amount: 50, time: "Just now", type: "referral" }
+    ];
+
+    async function loadReferralStats() {
+        if(!currentUser) return;
+        const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value');
+        const userData = userSnapshot.val();
+        if(userData && userData.referralCode) {
+            const usersSnapshot = await db.ref('users').once('value');
+            let referrals = [];
+            let totalCommission = 0;
+            
+            if(usersSnapshot.exists()) {
+                usersSnapshot.forEach(child => {
+                    const user = child.val();
+                    if(user.referredBy === userData.referralCode && child.key !== currentUser.uid) {
+                        referrals.push(user);
+                        const commission = (user.totalRecharge || 0) * (appSettings.referralCommission / 100);
+                        totalCommission += commission;
+                    }
+                });
+            }
+            
+            const commissionSnapshot = await db.ref(`commissions/${currentUser.uid}`).once('value');
+            let directCommissions = 0;
+            if(commissionSnapshot.exists()) {
+                commissionSnapshot.forEach(child => {
+                    directCommissions += child.val().amount || 0;
+                });
+            }
+            
+            referralStats = {
+                totalReferrals: referrals.length,
+                totalCommission: totalCommission + directCommissions,
+                referralsList: referrals
+            };
+        }
+        updateReferralUI();
+    }
+
+    function updateReferralUI() {
+        const container = document.getElementById('referral-stats-container');
+        if(container) {
+            container.innerHTML = `
+                <div class="referral-stats">
+                    <div class="referral-stat"><div class="referral-stat-value">${referralStats.totalReferrals}</div><div class="referral-stat-label">Total Referrals</div></div>
+                    <div class="referral-stat"><div class="referral-stat-value">₹${referralStats.totalCommission.toLocaleString('en-IN')}</div><div class="referral-stat-label">Total Commission</div></div>
+                </div>
+            `;
+        }
+        
+        const historyContainer = document.getElementById('referral-history-list');
+        if(historyContainer && referralStats.referralsList.length > 0) {
+            historyContainer.innerHTML = referralStats.referralsList.map(ref => `
+                <div class="history-card"><div class="history-header"><span>👤 ${ref.name || 'User'}</span><span class="status-approved">Joined</span></div>
+                <div style="font-size:12px; color:#666;">📧 ${ref.email || ''}</div>
+                <div style="font-size:11px; color:#999; margin-top:5px;">📅 ${new Date(ref.createdAt).toLocaleDateString() || 'Recently'}</div></div>
+            `).join('');
+        } else if(historyContainer) {
+            historyContainer.innerHTML = '<p style="padding:20px; text-align:center;">No referrals yet. Invite friends to earn commission!</p>';
+        }
+    }
+
+    async function addReferralCommission(userId, amount, referrerCode) {
+        if(!referrerCode) return;
+        const usersSnapshot = await db.ref('users').once('value');
+        let referrerId = null;
+        usersSnapshot.forEach(child => {
+            if(child.val().referralCode === referrerCode) {
+                referrerId = child.key;
+            }
+        });
+        if(referrerId && referrerId !== userId) {
+            const commission = amount * (appSettings.referralCommission / 100);
+            const referrerRef = db.ref(`users/${referrerId}`);
+            const snapshot = await referrerRef.once('value');
+            const currentBalance = snapshot.val()?.balance || 0;
+            await referrerRef.child('balance').set(currentBalance + commission);
+            await db.ref(`commissions/${referrerId}/${Date.now()}`).set({
+                fromUserId: userId,
+                amount: commission,
+                type: 'referral',
+                date: new Date().toISOString()
+            });
+            await db.ref(`transactions/${referrerId}/${Date.now()}`).set({
+                description: `Referral Commission`,
+                amount: commission,
+                type: 'credit',
+                date: new Date().toISOString()
+            });
+        }
+    }
+
+    async function loadInvestmentPlans() {
+        try {
+            const snapshot = await db.ref('investmentPlans').once('value');
+            if(snapshot.exists()) {
+                investmentPlans = [];
+                snapshot.forEach(child => {
+                    investmentPlans.push({ id: child.key, ...child.val() });
+                });
+                investmentPlans.sort((a, b) => a.price - b.price);
+            } else {
+                investmentPlans = [];
+            }
+            renderPlans();
+        } catch(error) {
+            console.error("Error loading plans:", error);
+            investmentPlans = [];
+            renderPlans();
+        }
+    }
+
+    async function calculateTotalWithdrawal() {
+        if(!currentUser) return 0;
+        const snapshot = await db.ref('withdrawalRequests').once('value');
+        let total = 0;
+        if(snapshot.exists()) {
+            snapshot.forEach(child => {
+                const req = child.val();
+                if(req.userId === currentUser.uid && req.status === 'approved') {
+                    total += req.amount;
+                }
+            });
+        }
+        totalWithdrawalAmount = total;
+        return total;
+    }
+
+    async function calculateTotalRecharge() {
+        if(!currentUser) return 0;
+        const snapshot = await db.ref('rechargeRequests').once('value');
+        let total = 0;
+        if(snapshot.exists()) {
+            snapshot.forEach(child => {
+                const req = child.val();
+                if(req.userId === currentUser.uid && req.status === 'approved') {
+                    total += req.amount;
+                }
+            });
+        }
+        totalRechargeAmount = total;
+        return total;
+    }
+
+    function startLiveActivities() {
+        if(activityInterval) clearInterval(activityInterval);
+        const allActivities = [...fakeWithdrawals, ...fakePurchases, ...fakeReferrals];
+        let currentIndex = 0;
+        function addNewActivity() {
+            const activity = allActivities[currentIndex % allActivities.length];
+            const newActivity = { ...activity, time: "Just now", id: Date.now() + Math.random() };
+            if(activity.type === 'withdraw') addFakeWithdrawal(newActivity);
+            else if(activity.type === 'purchase') addFakePurchase(newActivity);
+            else addFakeReferral(newActivity);
+            currentIndex++;
+        }
+        setTimeout(() => addNewActivity(), 1000);
+        setTimeout(() => addNewActivity(), 3000);
+        setTimeout(() => addNewActivity(), 5000);
+        activityInterval = setInterval(() => addNewActivity(), Math.random() * 3000 + 4000);
+    }
+
+    function addFakeWithdrawal(activity) {
+        const container = document.getElementById('live-activities-container');
+        if(!container) return;
+        const activityHtml = `<div class="live-activity-card" id="activity-${activity.id}"><div class="live-icon withdraw"><i class="fas fa-arrow-up"></i></div><div class="live-content"><div class="live-title">💰 ${activity.name} just withdrew</div><div class="live-amount">₹${activity.amount.toLocaleString('en-IN')}</div><div class="live-time">${activity.time}</div></div><div class="live-badge">LIVE</div></div>`;
+        container.insertAdjacentHTML('afterbegin', activityHtml);
+        setTimeout(() => { const elem = document.getElementById(`activity-${activity.id}`); if(elem) elem.remove(); }, 15000);
+        updateActivityCount();
+    }
+
+    function addFakePurchase(activity) {
+        const container = document.getElementById('live-activities-container');
+        if(!container) return;
+        const activityHtml = `<div class="live-activity-card" id="activity-${activity.id}"><div class="live-icon purchase"><i class="fas fa-shopping-cart"></i></div><div class="live-content"><div class="live-title">🛍️ ${activity.name} invested ₹${activity.amount}</div><div class="live-amount">₹${activity.amount}</div><div class="live-time">${activity.time}</div></div><div class="live-badge">NEW</div></div>`;
+        container.insertAdjacentHTML('afterbegin', activityHtml);
+        setTimeout(() => { const elem = document.getElementById(`activity-${activity.id}`); if(elem) elem.remove(); }, 15000);
+        updateActivityCount();
+    }
+
+    function addFakeReferral(activity) {
+        const container = document.getElementById('live-activities-container');
+        if(!container) return;
+        const activityHtml = `<div class="live-activity-card" id="activity-${activity.id}"><div class="live-icon referral"><i class="fas fa-user-plus"></i></div><div class="live-content"><div class="live-title">👥 ${activity.name} joined via referral</div><div class="live-amount">+₹${activity.amount}</div><div class="live-time">${activity.time}</div></div><div class="live-badge">NEW</div></div>`;
+        container.insertAdjacentHTML('afterbegin', activityHtml);
+        setTimeout(() => { const elem = document.getElementById(`activity-${activity.id}`); if(elem) elem.remove(); }, 15000);
+        updateActivityCount();
+    }
+
+    function updateActivityCount() {
+        const container = document.getElementById('live-activities-container');
+        if(container) {
+            const count = container.children.length;
+            const badge = document.getElementById('live-count-badge');
+            if(badge) badge.innerText = count;
+        }
+    }
+
+    async function loadUISettings() {
+        const snapshot = await db.ref('uiSettings').once('value');
+        if(snapshot.exists()) uiSettings = { ...uiSettings, ...snapshot.val() };
+        document.getElementById('app-name-display').innerHTML = `🌾 ${uiSettings.appName}`;
+        renderUserPanel();
+    }
+
+    async function loadAppSettings() {
+        const snapshot = await db.ref('appSettings').once('value');
+        if(snapshot.exists()) appSettings = { ...appSettings, ...snapshot.val() };
+        if(document.getElementById('withdraw-info')) document.getElementById('withdraw-info').innerHTML = `💰 Min Withdrawal: ₹${appSettings.minWithdrawal} | Referral: ${appSettings.referralCommission}%`;
+    }
+
+    async function loadUserInvestments() {
+        if(!currentUser) return;
+        const snapshot = await db.ref(`investments/${currentUser.uid}`).once('value');
+        userInvestments = [];
+        if(snapshot.exists()) {
+            snapshot.forEach(child => {
+                userInvestments.push({ id: child.key, ...child.val() });
+            });
+        }
+        renderMyPlans();
+    }
+
+    function calculateEarnings(investment) {
+        const plan = investmentPlans.find(p => p.id == investment.planId);
+        if(!plan) return { dailyEarned: 0, totalEarned: 0, daysLeft: 0, progress: 0 };
+        const startDate = new Date(investment.startDate);
+        const today = new Date();
+        const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+        const daysLeft = Math.max(0, plan.duration - daysPassed);
+        const totalEarned = Math.min(daysPassed * plan.dailyIncome, plan.totalIncome);
+        const progress = Math.min(100, (daysPassed / plan.duration) * 100);
+        return { dailyEarned: plan.dailyIncome, totalEarned, daysLeft, progress, status: daysLeft > 0 ? 'Active' : 'Completed' };
+    }
+
+    function renderMyPlans() {
+        const container = document.getElementById('my-plans-list');
+        if(!container) return;
+        if(userInvestments.length === 0) {
+            container.innerHTML = '<div class="card" style="text-align:center;"><i class="fas fa-box" style="font-size:40px; color:#ccc;"></i><p style="margin-top:10px;">No plans purchased yet.</p><button onclick="switchPage(\'shop\', document.querySelector(\'.nav-item:nth-child(2)\'))" class="btn-submit" style="margin-top:15px;">Browse Plans</button></div>';
+            return;
+        }
+        container.innerHTML = '';
+        for(const investment of userInvestments) {
+            const plan = investmentPlans.find(p => p.id == investment.planId);
+            if(!plan) continue;
+            const earnings = calculateEarnings(investment);
+            container.innerHTML += `<div class="my-plan-card"><div class="my-plan-header"><div class="my-plan-title">${plan.title}</div><div class="my-plan-status status-${earnings.status === 'Active' ? 'active' : 'completed'}">${earnings.status}</div></div><div class="my-plan-details"><div class="my-plan-detail"><div class="value">₹${plan.dailyIncome.toLocaleString('en-IN')}</div><div class="label">Daily Income</div></div><div class="my-plan-detail"><div class="value">₹${earnings.totalEarned.toLocaleString('en-IN')}</div><div class="label">Total Earned</div></div><div class="my-plan-detail"><div class="value">₹${plan.totalIncome.toLocaleString('en-IN')}</div><div class="label">Total Returns</div></div></div><div class="daily-income-progress"><div class="daily-income-progress-bar" style="width: ${earnings.progress}%;"></div></div><div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #888;"><span>📅 Started: ${new Date(investment.startDate).toLocaleDateString()}</span><span>⏱️ ${earnings.daysLeft} days left</span></div></div>`;
+        }
+    }
+
+    function renderUserPanel() {
+        const container = document.getElementById('user-panel-container');
+        const bottomNav = document.getElementById('bottom-nav');
+        if(!container) return;
+        container.innerHTML = `
+            <div id="home-page" class="page active-page">
+                <div class="welcome-header" style="background: linear-gradient(135deg, ${uiSettings.primaryColor}, ${uiSettings.secondaryColor});"><div class="greeting">🌾 ${uiSettings.welcomeText}</div><div class="user-name" id="user-name">Welcome</div><div class="balance">₹<span id="user-balance">0</span> <small>Balance</small></div></div>
+                <div class="big-add-money" onclick="showQRModal()">💰 ${uiSettings.addMoneyText} 💰</div>
+                <div class="quick-actions"><div class="quick-btn" onclick="showQRModal()"><div class="icon">💸</div><span>Recharge</span></div><div class="quick-btn" onclick="showWithdrawModal()"><div class="icon">💵</div><span>Withdraw</span></div><div class="quick-btn" onclick="switchPage('my-plans', this)"><div class="icon">📊</div><span>My Plans</span></div><div class="quick-btn" onclick="switchPage('invite', this)"><div class="icon">👥</div><span>Invite</span></div></div>
+                <div class="section-title"><i class="fas fa-fire" style="color:#FF5722;"></i> Live Activities <span class="live-badge-new" id="live-count-badge">0</span></div>
+                <div class="card" style="padding: 12px; max-height: 300px; overflow-y: auto;"><div id="live-activities-container"></div></div>
+                <div class="section-title"><i class="fas fa-chart-line"></i> Investment Plans <span style="font-size:12px; background:#4CAF50; color:white; padding:2px 8px; border-radius:20px;" id="plans-count">0</span></div>
+                <div id="investment-plans-container"></div>
+                <div class="section-title"><i class="fas fa-clock"></i> Recent Transactions</div>
+                <div class="card" id="recent-transactions"></div>
+            </div>
+            <div id="shop-page" class="page"><div class="section-title"><i class="fas fa-store"></i> All Investment Plans <span style="background:#4CAF50; color:white; padding:2px 8px; border-radius:20px;" id="shop-plans-count">0</span></div><div id="shop-plans-container"></div></div>
+            <div id="my-plans-page" class="page"><div class="section-title"><i class="fas fa-box"></i> My Investment Plans</div><div id="my-plans-list"></div></div>
+            <div id="invite-page" class="page">
+                <div class="invite-card"><h3><i class="fas fa-gift"></i> Invite Friends & Earn</h3><p style="margin-top:10px; opacity:0.9;">Get ${appSettings.referralCommission}% commission on every recharge your friend makes!</p><div class="invite-code" id="referral-code-display-invite">Loading...</div><div class="invite-buttons"><button class="btn-whatsapp" onclick="shareOnWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button><button class="btn-telegram" onclick="shareOnTelegram()"><i class="fab fa-telegram"></i> Telegram</button><button class="btn-copy-invite" onclick="copyInviteLink()"><i class="fas fa-copy"></i> Copy Link</button></div></div>
+                <div class="card" style="text-align:center; background: linear-gradient(135deg, #e8f5e9, #c8e6c9);"><div class="commission-badge">🎁 You earn ${appSettings.referralCommission}% commission</div><div id="referral-stats-container"></div></div>
+                <div class="section-title"><i class="fas fa-users"></i> Your Referrals</div><div id="referral-history-list"></div>
+            </div>
+            <div id="record-page" class="page"><div class="section-title"><i class="fas fa-history"></i> Transaction History</div><div id="transaction-history"></div></div>
+            <div id="recharge-history-page" class="page">
+                <div class="recharge-total-card"><div class="total-amount">₹<span id="total-recharge-amount">0</span></div><div class="total-label">Total Recharge</div></div>
+                <div class="section-title"><i class="fas fa-download"></i> Recharge History</div>
+                <div id="recharge-history-list"></div>
+            </div>
+            <div id="withdrawal-history-page" class="page">
+                <div class="recharge-total-card" style="background: linear-gradient(135deg, #f44336, #d32f2f);"><div class="total-amount">₹<span id="total-withdrawal-amount-page">0</span></div><div class="total-label">Total Withdrawal</div></div>
+                <div class="section-title"><i class="fas fa-upload"></i> Withdrawal History</div>
+                <div id="withdrawal-history-list-page"></div>
+            </div>
+            <div id="profile-page" class="page">
+                <div class="card"><h2 style="color:#2E7D32;"><i class="fas fa-user-circle"></i> My Profile</h2><p style="margin:10px 0;"><strong>Name:</strong> <span id="profile-name"></span></p><p><strong>Email:</strong> <span id="profile-email"></span></p><div class="referral-code"><i class="fas fa-gift"></i> Your Referral Code: <strong id="referral-code-display-profile"></strong></div><button onclick="copyReferralCodeFromProfile()" class="btn-copy"><i class="fas fa-copy"></i> Copy Referral Code</button>
+                <div class="profile-stats">
+                    <div class="stat-item"><div class="stat-value" id="profile-balance">0</div><div class="stat-label">Balance</div></div>
+                    <div class="stat-item"><div class="stat-value" id="profile-withdrawal">0</div><div class="stat-label">Total Withdrawal</div></div>
+                </div>
+                <button onclick="logout()" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+                <div class="card" style="display: flex; gap:10px; flex-wrap:wrap;"><button onclick="switchPage('my-plans', this)" style="flex:1; background:#4CAF50; color:white; border:none; padding:12px; border-radius:16px;"><i class="fas fa-box"></i> My Plans</button><button onclick="switchPage('invite', this)" style="flex:1; background:#FF9800; color:white; border:none; padding:12px; border-radius:16px;"><i class="fas fa-users"></i> Invite Friends</button><button onclick="switchPage('recharge-history', this)" style="flex:1; background:#2196F3; color:white; border:none; padding:12px; border-radius:16px;"><i class="fas fa-download"></i> Recharge History</button><button onclick="switchPage('withdrawal-history', this)" style="flex:1; background:#f44336; color:white; border:none; padding:12px; border-radius:16px;"><i class="fas fa-upload"></i> Withdrawal History</button></div>
+            </div>
+        `;
+        bottomNav.innerHTML = `<div class="nav-item" onclick="switchPage('home', this)"><div class="nav-icon">🏠</div><span>Home</span></div><div class="nav-item" onclick="switchPage('shop', this)"><div class="nav-icon">🛍️</div><span>Shop</span></div><div class="nav-item" onclick="switchPage('my-plans', this)"><div class="nav-icon">📊</div><span>My Plans</span></div><div class="nav-item" onclick="switchPage('profile', this)"><div class="nav-icon">👤</div><span>Profile</span></div>`;
+        renderPlans();
+        if(currentUser) updateUI();
+        startLiveActivities();
+    }
+
+    function renderPlans() {
+        const homeContainer = document.getElementById('investment-plans-container');
+        const shopContainer = document.getElementById('shop-plans-container');
+        const plansCountSpan = document.getElementById('plans-count');
+        const shopPlansCountSpan = document.getElementById('shop-plans-count');
+        if(plansCountSpan) plansCountSpan.innerText = investmentPlans.length;
+        if(shopPlansCountSpan) shopPlansCountSpan.innerText = investmentPlans.length;
+        
+        const renderCards = (container) => {
+            if(!container) return;
+            container.innerHTML = '';
+            if(investmentPlans.length === 0) { container.innerHTML = `<div class="empty-plans"><i class="fas fa-box-open"></i><p>No investment plans available yet.</p><p style="font-size:12px; margin-top:10px;">Admin will add plans soon!</p></div>`; return; }
+            investmentPlans.forEach(plan => {
+                const imageHtml = plan.image && plan.image !== '' && plan.image !== 'undefined' && plan.image !== 'null' 
+                    ? `<img src="${plan.image}" class="plan-banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" onload="this.style.display='block'; this.nextElementSibling.style.display='none';"><div style="display:none; width:100%; height:160px; background:linear-gradient(135deg, ${uiSettings.primaryColor}, ${uiSettings.secondaryColor}); align-items:center; justify-content:center; color:white;">${plan.title.substring(0, 20)}</div>`
+                    : `<div style="width:100%; height:160px; background:linear-gradient(135deg, ${uiSettings.primaryColor}, ${uiSettings.secondaryColor}); display:flex; align-items:center; justify-content:center; color:white; font-size:16px;">${plan.title.substring(0, 25)}</div>`;
+                container.innerHTML += `<div class="plan-card">${imageHtml}<div class="plan-info"><div class="plan-title">${plan.title}</div><div class="plan-detail-item"><span>💰 Daily Income</span><span>₹${plan.dailyIncome.toLocaleString('en-IN')}</span></div><div class="plan-detail-item"><span>📊 Total Income</span><span>₹${plan.totalIncome.toLocaleString('en-IN')}</span></div><div class="plan-detail-item"><span>⏱️ Duration</span><span>${plan.duration} Days</span></div><button class="buy-btn" style="background: linear-gradient(135deg, ${uiSettings.primaryColor}, ${uiSettings.secondaryColor});" onclick="buyPlan('${plan.id}', ${plan.price})">₹${plan.price.toLocaleString('en-IN')} Buy Now</button></div></div>`;
+            });
+        };
+        renderCards(homeContainer);
+        renderCards(shopContainer);
+    }
+
+    window.buyPlan = async function(planId, price) {
+        if(!currentUser) return;
+        const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value');
+        const userData = userSnapshot.val();
+        if(userData.balance < price) { document.getElementById('insufficient-modal').style.display = 'flex'; return; }
+        const plan = investmentPlans.find(p => p.id == planId);
+        if(confirm(`Buy ${plan?.title} plan for ₹${price}?`)) {
+            await db.ref(`users/${currentUser.uid}/balance`).set(userData.balance - price);
+            await db.ref(`transactions/${currentUser.uid}/${Date.now()}`).set({ description: `Purchased ${plan?.title}`, amount: price, type: 'debit', date: new Date().toISOString() });
+            await db.ref(`investments/${currentUser.uid}/${Date.now()}`).set({ planId: planId, amount: price, startDate: new Date().toISOString(), status: 'active' });
+            showToast(`✅ Successfully purchased ${plan?.title}!`);
+            await loadUserInvestments();
+            updateUI();
+        }
+    };
+
+    async function updateUI() {
+        if(!currentUser) return;
+        const snapshot = await db.ref(`users/${currentUser.uid}`).once('value');
+        const userData = snapshot.val();
+        const totalWithdraw = await calculateTotalWithdrawal();
+        const totalRechargeVal = await calculateTotalRecharge();
+        
+        if(userData) {
+            document.getElementById('user-name').innerHTML = `Welcome ${userData.name || ''}`;
+            document.getElementById('user-balance').innerHTML = userData.balance || 0;
+            document.getElementById('profile-name').innerHTML = userData.name || '';
+            document.getElementById('profile-email').innerHTML = currentUser.email || '';
+            document.getElementById('profile-balance').innerHTML = userData.balance || 0;
+            document.getElementById('profile-withdrawal').innerHTML = totalWithdraw;
+            document.getElementById('referral-code-display-profile').innerHTML = userData.referralCode || '';
+            document.getElementById('referral-code-display-invite').innerHTML = userData.referralCode || '';
+            document.getElementById('total-recharge-amount').innerHTML = totalRechargeVal;
+            document.getElementById('total-withdrawal-amount-page').innerHTML = totalWithdraw;
+            
+            // Transaction History
+            const txSnapshot = await db.ref(`transactions/${currentUser.uid}`).once('value');
+            const transactions = [];
+            if(txSnapshot.exists()) { txSnapshot.forEach(child => transactions.push({ id: child.key, ...child.val() })); transactions.sort((a,b) => new Date(b.date) - new Date(a.date)); }
+            const txHtml = transactions.slice(0,5).map(t => `<div class="transaction-item"><div class="transaction-left"><div class="transaction-icon"><i class="fas ${t.type === 'credit' ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></div><div><div class="transaction-desc">${t.description}</div><div class="transaction-date">${new Date(t.date).toLocaleDateString()}</div></div></div><div class="transaction-amount ${t.type === 'credit' ? 'credit' : 'debit'}">${t.type === 'credit' ? '+' : '-'} ₹${t.amount}</div></div>`).join('');
+            document.getElementById('recent-transactions').innerHTML = txHtml || '<p style="padding:20px; text-align:center;">No transactions yet</p>';
+            document.getElementById('transaction-history').innerHTML = transactions.map(t => `<div class="transaction-item"><div class="transaction-left"><div><div class="transaction-desc">${t.description}</div><div class="transaction-date">${new Date(t.date).toLocaleString()}</div></div></div><div class="transaction-amount ${t.type === 'credit' ? 'credit' : 'debit'}">${t.type === 'credit' ? '+' : '-'} ₹${t.amount}</div></div>`).join('') || '<p style="padding:20px; text-align:center;">No transactions yet</p>';
+            
+            // Recharge History with total at top
+            const rechargeSnapshot = await db.ref('rechargeRequests').once('value');
+            const rechargeHistory = [];
+            if(rechargeSnapshot.exists()) { rechargeSnapshot.forEach(child => { const req = child.val(); if(req.userId === currentUser.uid) rechargeHistory.push({ id: child.key, ...req }); }); rechargeHistory.reverse(); }
+            document.getElementById('recharge-history-list').innerHTML = rechargeHistory.map(req => `<div class="history-card"><div class="history-header"><span>💰 ₹${req.amount}</span><span class="history-status status-${req.status}">${req.status}</span></div><div style="font-size:12px; color:#666;">TXN: ${req.transactionId}</div><div style="font-size:11px; color:#999; margin-top:5px;">📅 ${new Date(req.date).toLocaleString()}</div></div>`).join('') || '<p style="padding:20px; text-align:center;">No recharge history</p>';
+            
+            // Withdrawal History
+            const withdrawSnapshot = await db.ref('withdrawalRequests').once('value');
+            const withdrawHistory = [];
+            if(withdrawSnapshot.exists()) { withdrawSnapshot.forEach(child => { const req = child.val(); if(req.userId === currentUser.uid) withdrawHistory.push({ id: child.key, ...req }); }); withdrawHistory.reverse(); }
+            document.getElementById('withdrawal-history-list-page').innerHTML = withdrawHistory.map(req => `<div class="history-card"><div class="history-header"><span>💸 ₹${req.amount}</span><span class="history-status status-${req.status}">${req.status}</span></div><div style="font-size:12px; color:#666;">Account: ${req.account}</div><div style="font-size:11px; color:#999; margin-top:5px;">📅 ${new Date(req.date).toLocaleString()}</div></div>`).join('') || '<p style="padding:20px; text-align:center;">No withdrawal history</p>';
+            
+            await loadUserInvestments();
+            await loadReferralStats();
+        }
+    }
+
+    // ============ INVITE FUNCTIONS ============
+    async function getShareMessage() {
+        const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value');
+        const referralCode = userSnapshot.val()?.referralCode || '';
+        const appUrl = window.location.href;
+        return `🌾 Join AgriPower55 and start earning daily! 🚀\n\nUse my referral code: ${referralCode}\n\nSign up here: ${appUrl}\n\nGet ${appSettings.referralCommission}% commission on every recharge! 💰`;
+    }
+
+    window.shareOnWhatsApp = async function() { const message = await getShareMessage(); window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank'); };
+    window.shareOnTelegram = async function() { const message = await getShareMessage(); window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(message)}`, '_blank'); };
+    window.copyInviteLink = async function() { const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value'); const referralCode = userSnapshot.val()?.referralCode || ''; navigator.clipboard.writeText(`https://agripower55.com/signup?ref=${referralCode}`); showToast("📋 Invite link copied!"); };
+    window.copyReferralCodeFromProfile = async function() { const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value'); const referralCode = userSnapshot.val()?.referralCode || ''; navigator.clipboard.writeText(referralCode); showToast("📋 Referral code copied!"); };
+
+    // ============ AUTH FUNCTIONS ============
+    window.handleLogin = async function() {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const name = document.getElementById('login-name').value;
+        const referralCode = document.getElementById('referral-code-join').value;
+        if(!email || !password) { alert("Please fill email and password"); return; }
+        document.getElementById('loading-screen').style.display = 'flex';
+        document.getElementById('login-page').style.display = 'none';
+        try {
+            if(isLoginMode) {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                currentUser = userCredential.user;
+                await Promise.all([loadAppSettings(), loadUISettings(), loadInvestmentPlans(), loadUserInvestments(), loadReferralStats()]);
+                await updateUI();
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                showToast(`Welcome back!`);
+            } else {
+                if(!name) { alert("Please enter your full name"); document.getElementById('loading-screen').style.display = 'none'; document.getElementById('login-page').style.display = 'block'; return; }
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                currentUser = userCredential.user;
+                const newReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                await db.ref(`users/${currentUser.uid}`).set({ name: name, email: email, balance: appSettings.signupBonus, totalRecharge: 0, referralCode: newReferralCode, referredBy: referralCode || null, createdAt: new Date().toISOString(), isAdmin: false });
+                await db.ref(`transactions/${currentUser.uid}/${Date.now()}`).set({ description: "Sign-up Bonus", amount: appSettings.signupBonus, type: 'credit', date: new Date().toISOString() });
+                if(referralCode) { await addReferralCommission(currentUser.uid, appSettings.signupBonus, referralCode); }
+                await Promise.all([loadAppSettings(), loadUISettings(), loadInvestmentPlans(), loadUserInvestments(), loadReferralStats()]);
+                await updateUI();
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                showToast(`Welcome ${name}! ${referralCode ? 'You joined with a referral! 🎉' : ''}`);
+            }
+        } catch(error) { document.getElementById('loading-screen').style.display = 'none'; document.getElementById('login-page').style.display = 'block'; alert("Error: " + error.message); }
+    };
+
+    window.toggleAuthMode = function() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('login-name').style.display = isLoginMode ? 'none' : 'block';
+        document.getElementById('referral-code-join').style.display = isLoginMode ? 'none' : 'block';
+        document.getElementById('submit-btn').innerText = isLoginMode ? 'Login' : 'Sign Up';
+        document.getElementById('toggle-text').innerHTML = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
+    };
+
+    window.logout = async function() { if(activityInterval) clearInterval(activityInterval); await auth.signOut(); currentUser = null; document.getElementById('main-app').style.display = 'none'; document.getElementById('login-page').style.display = 'block'; showToast("Logged out!"); };
+    window.showQRModal = async function() { const snapshot = await db.ref('appSettings/qrCodeUrl').once('value'); document.getElementById('qr-image-modal').src = snapshot.val() || 'https://via.placeholder.com/200?text=QR+Code'; document.getElementById('qr-modal').style.display = 'flex'; };
+    window.showWithdrawModal = function() { document.getElementById('withdraw-modal').style.display = 'flex'; };
+    window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; };
+    
+    window.submitRechargeRequest = async function() {
+        const transactionId = document.getElementById('transaction-id').value;
+        const amount = parseFloat(document.getElementById('recharge-amount').value);
+        if(!transactionId || !amount) { alert("Please fill all details"); return; }
+        await db.ref(`rechargeRequests/${Date.now()}`).set({ userId: currentUser.uid, userName: currentUser.email, transactionId, amount, status: 'pending', date: new Date().toISOString() });
+        showToast("✅ Recharge request submitted!");
+        closeModal('qr-modal');
+        document.getElementById('transaction-id').value = '';
+        document.getElementById('recharge-amount').value = '';
+    };
+    
+    window.submitWithdrawRequest = async function() {
+        const account = document.getElementById('withdraw-account').value;
+        const amount = parseFloat(document.getElementById('withdraw-amount').value);
+        const userSnapshot = await db.ref(`users/${currentUser.uid}`).once('value');
+        const userData = userSnapshot.val();
+        if(!account || !amount) { alert("Please fill all details"); return; }
+        if(amount < appSettings.minWithdrawal) { alert(`Minimum withdrawal is ₹${appSettings.minWithdrawal}`); return; }
+        if(amount > userData.balance) { alert("Insufficient balance"); return; }
+        await db.ref(`withdrawalRequests/${Date.now()}`).set({ userId: currentUser.uid, userName: currentUser.email, account, amount, status: 'pending', date: new Date().toISOString() });
+        showToast("✅ Withdrawal request submitted!");
+        closeModal('withdraw-modal');
+        document.getElementById('withdraw-account').value = '';
+        document.getElementById('withdraw-amount').value = '';
+    };
+    
+    window.showToast = function(msg) {
+        let toast = document.createElement('div');
+        toast.innerHTML = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '100px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = '#333';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '30px';
+        toast.style.zIndex = '10000';
+        toast.style.fontSize = '14px';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    };
+    
+    window.switchPage = function(page, element) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(`${page}-page`).classList.add('active-page');
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        if(element) element.classList.add('active');
+        if(page === 'my-plans') renderMyPlans();
+        if(page === 'invite') loadReferralStats();
+        if(page === 'recharge-history') updateUI();
+        if(page === 'withdrawal-history') updateUI();
+    };
+
+    auth.onAuthStateChanged(async (user) => {
+        document.getElementById('loading-screen').style.display = 'none';
+        if(user) {
+            currentUser = user;
+            await Promise.all([loadAppSettings(), loadUISettings(), loadInvestmentPlans(), loadUserInvestments(), loadReferralStats()]);
+            await updateUI();
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            startLiveActivities();
+        } else {
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('main-app').style.display = 'none';
+        }
+    });
+</script>
+</body>
+  </html>
